@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raghav Computer Application MCQ - Internship Exam Prep</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+  header { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; padding: 28px 24px; text-align: center; }
+  header h1 { font-size: 1.8rem; font-weight: 700; }
+  header p { margin-top: 6px; opacity: 0.85; font-size: 0.95rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 18px 20px; background: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .controls button { padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all 0.2s; }
+  .btn-quiz { background: #1e3a8a; color: white; } .btn-quiz:hover { background: #1e40af; }
+  .btn-show { background: #059669; color: white; } .btn-show:hover { background: #047857; }
+  .btn-hide { background: #dc2626; color: white; } .btn-hide:hover { background: #b91c1c; }
+  .btn-reset { background: #6b7280; color: white; } .btn-reset:hover { background: #4b5563; }
+  .filter-btn { background: #e0e7ff; color: #3730a3; } .filter-btn.active { background: #3730a3; color: white; }
+
+  /* Instant reveal toggle */
+  .btn-instant { background: #7c3aed; color: white; }
+  .btn-instant:hover { background: #6d28d9; }
+  .btn-instant.on { background: #f59e0b; color: #1a202c; }
+
+  .score-bar { text-align: center; padding: 12px; background: #eff6ff; font-weight: 700; color: #1e3a8a; font-size: 1rem; display: none; }
+  .container { max-width: 860px; margin: 24px auto; padding: 0 16px 60px; }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: #1e3a8a; margin: 28px 0 12px; padding-left: 10px; border-left: 4px solid #3b82f6; }
+  .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border: 2px solid transparent; transition: border 0.2s; }
+  .card.correct { border-color: #10b981; background: #f0fdf4; }
+  .card.wrong { border-color: #ef4444; background: #fff1f2; }
+  .question { font-weight: 600; font-size: 0.97rem; margin-bottom: 14px; line-height: 1.5; }
+  .q-num { color: #6b7280; font-weight: 500; }
+
+  /* Option styles */
+  .options label {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    font-size: 0.92rem; margin-bottom: 6px;
+    border: 1px solid #e2e8f0; transition: background 0.15s;
+    user-select: none;
+  }
+  .options label:hover { background: #eff6ff; }
+  .options input[type=radio] { margin-top: 2px; accent-color: #3b82f6; }
+
+  /* Instant reveal: highlight correct/wrong on labels */
+  .options label.opt-correct {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    font-weight: 700;
+  }
+  .options label.opt-wrong {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+  }
+  .options label.opt-disabled {
+    cursor: default;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .answer-box { margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; display: none; }
+  .answer-box.show { display: block; }
+  .answer-correct { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+  .answer-wrong { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+  .answer-reveal { background: #dbeafe; color: #1e3a8a; border-left: 4px solid #3b82f6; }
+  .difficulty { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-left: 8px; vertical-align: middle; }
+  .easy { background: #d1fae5; color: #065f46; }
+  .medium { background: #fef3c7; color: #92400e; }
+  .hard { background: #fee2e2; color: #991b1b; }
+  .tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 20px; background: #e0e7ff; color: #3730a3; font-weight: 600; margin-left: 6px; }
+  .submit-btn { display: block; margin: 30px auto 0; padding: 12px 40px; background: #1e3a8a; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .submit-btn:hover { background: #1e40af; }
+
+  /* Instant mode notice */
+  .instant-notice {
+    text-align: center;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-bottom: 1px solid #fcd34d;
+    display: none;
+  }
+  .instant-notice.show { display: block; }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: pop 0.2s ease; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💻 Raghav Computer Application — 120 MCQs</h1>
+  <p>Internship &amp; Campus Exam Preparation | Mixed Difficulty</p>
+</header>
+
+<div class="controls">
+  <button class="btn-quiz" onclick="toggleQuizMode()">🎯 Quiz Mode</button>
+  <button class="btn-instant" id="instantBtn" onclick="toggleInstant()">⚡ Instant Answer: OFF</button>
+  <button class="btn-show" onclick="showAllAnswers()">✅ Show All Answers</button>
+  <button class="btn-hide" onclick="hideAllAnswers()">🙈 Hide Answers</button>
+  <button class="btn-reset" onclick="resetQuiz()">🔄 Reset</button>
+  <button class="filter-btn active" onclick="filterSection('all', this)">All</button>
+  <button class="filter-btn" onclick="filterSection('ms-office', this)">MS Office</button>
+  <button class="filter-btn" onclick="filterSection('basic-computer', this)">Basic Computer</button>
+  <button class="filter-btn" onclick="filterSection('programming', this)">Programming</button>
+  <button class="filter-btn" onclick="filterSection('networking', this)">Networking</button>
+</div>
+<div class="instant-notice" id="instantNotice">⚡ Instant Answer Mode is ON — Click any option to immediately see if it's correct!</div>
+<div class="score-bar" id="scoreBar">Score: 0 / 0</div>
+
+<div class="container" id="quizContainer"></div>
+
+<script>
+const questions = [
+  // ─── MS OFFICE ───
+  { id:1, section:'ms-office', diff:'easy', tag:'MS Word', q:'Which shortcut key is used to Bold text in MS Word?', opts:['Ctrl+B','Ctrl+U','Ctrl+I','Ctrl+T'], ans:0 },
+  { id:2, section:'ms-office', diff:'easy', tag:'MS Word', q:'What does "Ctrl + Z" do in MS Word?', opts:['Redo','Undo','Save','Cut'], ans:1 },
+  { id:3, section:'ms-office', diff:'easy', tag:'MS Word', q:'Which menu contains the "Page Setup" option in MS Word?', opts:['Home','Insert','Layout','View'], ans:2 },
+  { id:4, section:'ms-office', diff:'medium', tag:'MS Word', q:'What is the default file extension for MS Word 2016 documents?', opts:['.doc','.docx','.txt','.odt'], ans:1 },
+  { id:5, section:'ms-office', diff:'medium', tag:'MS Word', q:'Mail Merge feature in MS Word is used to:', opts:['Merge two documents','Send bulk personalized letters','Create tables','Format text'], ans:1 },
+  { id:6, section:'ms-office', diff:'easy', tag:'MS Excel', q:'Which symbol is used to start a formula in MS Excel?', opts:['@','#','=','+'], ans:2 },
+  { id:7, section:'ms-office', diff:'easy', tag:'MS Excel', q:'What does the SUM function do in Excel?', opts:['Counts cells','Adds values','Finds average','Rounds numbers'], ans:1 },
+  { id:8, section:'ms-office', diff:'medium', tag:'MS Excel', q:'Which Excel function returns the largest value in a range?', opts:['LARGE()','HIGH()','MAX()','TOP()'], ans:2 },
+  { id:9, section:'ms-office', diff:'medium', tag:'MS Excel', q:'What is the keyboard shortcut to insert a new row in Excel?', opts:['Ctrl+R','Ctrl+Shift++','Alt+I','Ctrl+N'], ans:1 },
+  { id:10, section:'ms-office', diff:'hard', tag:'MS Excel', q:'Which Excel function is used for conditional logic?', opts:['SUM()','VLOOKUP()','IF()','COUNT()'], ans:2 },
+  { id:11, section:'ms-office', diff:'hard', tag:'MS Excel', q:'VLOOKUP searches for a value in the _______ column of a table.', opts:['Last','Middle','First (leftmost)','Any'], ans:2 },
+  { id:12, section:'ms-office', diff:'medium', tag:'MS Excel', q:'What does "Freeze Panes" do in Excel?', opts:['Locks formulas','Keeps rows/columns visible while scrolling','Freezes cell format','Prevents editing'], ans:1 },
+  { id:13, section:'ms-office', diff:'easy', tag:'MS PowerPoint', q:'What is the shortcut to start a slideshow from the beginning in PowerPoint?', opts:['F4','F5','F6','F7'], ans:1 },
+  { id:14, section:'ms-office', diff:'easy', tag:'MS PowerPoint', q:'Which view shows all slides as thumbnails in PowerPoint?', opts:['Normal','Slide Sorter','Reading','Outline'], ans:1 },
+  { id:15, section:'ms-office', diff:'medium', tag:'MS PowerPoint', q:'What is a "Slide Transition" in PowerPoint?', opts:['Animation within a slide','Effect when moving between slides','Background change','Font change'], ans:1 },
+  { id:16, section:'ms-office', diff:'medium', tag:'MS PowerPoint', q:'The default file extension of PowerPoint 2016 is:', opts:['.ppt','.pptx','.pps','.ppsx'], ans:1 },
+  { id:17, section:'ms-office', diff:'hard', tag:'MS PowerPoint', q:'Which feature in PowerPoint lets you present while viewing notes privately?', opts:['Reading View','Presenter View','Normal View','Outline View'], ans:1 },
+  { id:18, section:'ms-office', diff:'medium', tag:'MS Office', q:'Which MS Office application is best suited for database management?', opts:['Word','Excel','Access','PowerPoint'], ans:2 },
+  { id:19, section:'ms-office', diff:'easy', tag:'MS Word', q:'Which tab contains the "Spelling & Grammar" check in MS Word?', opts:['Home','Insert','Review','View'], ans:2 },
+  { id:20, section:'ms-office', diff:'hard', tag:'MS Excel', q:'Which Excel chart type is best for showing trends over time?', opts:['Pie Chart','Bar Chart','Line Chart','Scatter Plot'], ans:2 },
+  // NEW EASY MS OFFICE
+  { id:101, section:'ms-office', diff:'easy', tag:'MS Word', q:'Which shortcut key is used to Save a document in MS Word?', opts:['Ctrl+S','Ctrl+P','Ctrl+D','Ctrl+A'], ans:0 },
+  { id:102, section:'ms-office', diff:'easy', tag:'MS Word', q:'Which shortcut key is used to Select All text in MS Word?', opts:['Ctrl+X','Ctrl+A','Ctrl+C','Ctrl+V'], ans:1 },
+  { id:103, section:'ms-office', diff:'easy', tag:'MS Word', q:'What does Ctrl+C do in MS Word?', opts:['Cut','Paste','Copy','Close'], ans:2 },
+  { id:104, section:'ms-office', diff:'easy', tag:'MS Word', q:'What does Ctrl+P do in MS Word?', opts:['Paste','Print','Preview','Page Setup'], ans:1 },
+  { id:105, section:'ms-office', diff:'easy', tag:'MS Excel', q:'Which shortcut is used to Save a file in MS Excel?', opts:['Ctrl+S','Alt+S','Ctrl+W','F2'], ans:0 },
+  { id:106, section:'ms-office', diff:'easy', tag:'MS Excel', q:'What is the intersection of a row and column in Excel called?', opts:['Field','Record','Cell','Range'], ans:2 },
+  { id:107, section:'ms-office', diff:'easy', tag:'MS PowerPoint', q:'How many slides does a blank PowerPoint presentation start with?', opts:['0','1','2','3'], ans:1 },
+  { id:108, section:'ms-office', diff:'easy', tag:'MS Word', q:'Ctrl+I is used to make text _______ in MS Word.', opts:['Bold','Underline','Italic','Colored'], ans:2 },
+
+  // ─── BASIC COMPUTER & INTERNET ───
+  { id:21, section:'basic-computer', diff:'easy', tag:'Hardware', q:'What does CPU stand for?', opts:['Central Processing Unit','Computer Processing Unit','Central Program Unit','Core Processing Unit'], ans:0 },
+  { id:22, section:'basic-computer', diff:'easy', tag:'Hardware', q:'Which device is used to input data into a computer?', opts:['Monitor','Printer','Keyboard','Speaker'], ans:2 },
+  { id:23, section:'basic-computer', diff:'easy', tag:'Hardware', q:'RAM stands for:', opts:['Read Access Memory','Random Access Memory','Rapid Access Memory','Read And Memory'], ans:1 },
+  { id:24, section:'basic-computer', diff:'easy', tag:'Hardware', q:'Which storage device has the highest capacity today?', opts:['CD','DVD','Pen Drive','Hard Disk Drive'], ans:3 },
+  { id:25, section:'basic-computer', diff:'medium', tag:'Hardware', q:'What is the function of the ALU in a CPU?', opts:['Store data','Perform arithmetic & logic operations','Manage memory','Control input devices'], ans:1 },
+  { id:26, section:'basic-computer', diff:'medium', tag:'Software', q:'An operating system is an example of:', opts:['Application Software','System Software','Utility Software','Firmware'], ans:1 },
+  { id:27, section:'basic-computer', diff:'easy', tag:'Software', q:'Which of the following is NOT an operating system?', opts:['Windows','Linux','MS Excel','macOS'], ans:2 },
+  { id:28, section:'basic-computer', diff:'medium', tag:'Software', q:'What type of software is antivirus?', opts:['System Software','Application Software','Utility Software','Programming Software'], ans:2 },
+  { id:29, section:'basic-computer', diff:'easy', tag:'Internet', q:'What does URL stand for?', opts:['Universal Resource Locator','Uniform Resource Locator','Unified Resource Link','Universal Reference Link'], ans:1 },
+  { id:30, section:'basic-computer', diff:'easy', tag:'Internet', q:'Which of the following is a web browser?', opts:['MS Word','Google Chrome','Adobe Photoshop','VLC Player'], ans:1 },
+  { id:31, section:'basic-computer', diff:'easy', tag:'Internet', q:'HTTP stands for:', opts:['HyperText Transfer Protocol','High Text Transfer Protocol','HyperText Transit Program','High Transfer Text Protocol'], ans:0 },
+  { id:32, section:'basic-computer', diff:'medium', tag:'Internet', q:'HTTPS is more secure than HTTP because it uses:', opts:['Faster servers','Encryption (SSL/TLS)','Better bandwidth','IPv6'], ans:1 },
+  { id:33, section:'basic-computer', diff:'medium', tag:'Internet', q:'Which of the following is a search engine?', opts:['WhatsApp','Google','Zoom','Slack'], ans:1 },
+  { id:34, section:'basic-computer', diff:'hard', tag:'Internet', q:'What is the purpose of a DNS server?', opts:['Assigns IP addresses','Translates domain names to IP addresses','Filters malware','Manages bandwidth'], ans:1 },
+  { id:35, section:'basic-computer', diff:'medium', tag:'Hardware', q:'What is the unit of measurement for processor speed?', opts:['MB','GB','GHz','TB'], ans:2 },
+  { id:36, section:'basic-computer', diff:'easy', tag:'Hardware', q:'Which port is commonly used to connect a mouse and keyboard?', opts:['HDMI','USB','VGA','Ethernet'], ans:1 },
+  { id:37, section:'basic-computer', diff:'medium', tag:'Software', q:'What does GUI stand for?', opts:['General User Interface','Graphical User Interface','Global Unique Identifier','Guided User Interface'], ans:1 },
+  { id:38, section:'basic-computer', diff:'hard', tag:'Hardware', q:'What is the purpose of Cache memory?', opts:['Permanent storage','Backup storage','Speeds up CPU by storing frequently used data','Graphics processing'], ans:2 },
+  { id:39, section:'basic-computer', diff:'medium', tag:'Internet', q:'What does ISP stand for?', opts:['Internet Service Provider','Internal System Protocol','International Software Program','Internet Security Protocol'], ans:0 },
+  { id:40, section:'basic-computer', diff:'hard', tag:'Hardware', q:'Which generation of computers used transistors?', opts:['1st','2nd','3rd','4th'], ans:1 },
+  { id:41, section:'basic-computer', diff:'easy', tag:'Internet', q:'Which of the following is an example of cloud storage?', opts:['Hard Disk','Pen Drive','Google Drive','CD-ROM'], ans:2 },
+  { id:42, section:'basic-computer', diff:'medium', tag:'Software', q:'Which of the following is an open-source operating system?', opts:['Windows 11','macOS','Linux','iOS'], ans:2 },
+  { id:43, section:'basic-computer', diff:'easy', tag:'Hardware', q:'What does a printer do?', opts:['Input data','Process data','Output data on paper','Store data'], ans:2 },
+  { id:44, section:'basic-computer', diff:'medium', tag:'Internet', q:'Email stands for:', opts:['Electronic Mail','Easy Mail','Encoded Message','External Mail'], ans:0 },
+  { id:45, section:'basic-computer', diff:'hard', tag:'Software', q:'What is a kernel in an OS?', opts:['A user interface','Core program managing hardware/software communication','A type of antivirus','A browser extension'], ans:1 },
+  // NEW EASY BASIC COMPUTER
+  { id:109, section:'basic-computer', diff:'easy', tag:'Hardware', q:'Which of the following is an OUTPUT device?', opts:['Keyboard','Mouse','Monitor','Microphone'], ans:2 },
+  { id:110, section:'basic-computer', diff:'easy', tag:'Hardware', q:'What does ROM stand for?', opts:['Read Only Memory','Random Online Memory','Read Once Memory','Remote Output Module'], ans:0 },
+  { id:111, section:'basic-computer', diff:'easy', tag:'Hardware', q:'A monitor is also called a _______.', opts:['Input device','Output device','Processing unit','Storage device'], ans:1 },
+  { id:112, section:'basic-computer', diff:'easy', tag:'Internet', q:'What is the full form of WWW?', opts:['World Wide Web','World Wide Wire','Web Wide World','Wide World Web'], ans:0 },
+  { id:113, section:'basic-computer', diff:'easy', tag:'Hardware', q:'How many bits make 1 byte?', opts:['4','8','16','32'], ans:1 },
+  { id:114, section:'basic-computer', diff:'easy', tag:'Software', q:'Which of the following is a social media platform?', opts:['Google Chrome','MS Word','Facebook','Adobe Reader'], ans:2 },
+  { id:115, section:'basic-computer', diff:'easy', tag:'Hardware', q:'Which key is used to delete text to the right of the cursor?', opts:['Backspace','Delete','Esc','Enter'], ans:1 },
+  { id:116, section:'basic-computer', diff:'easy', tag:'Internet', q:'What symbol is used in every email address?', opts:['#','@','$','&'], ans:1 },
+
+  // ─── PROGRAMMING BASICS ───
+  { id:46, section:'programming', diff:'easy', tag:'C', q:'Which of the following is the correct syntax to print in C?', opts:['print("Hello")','cout<<"Hello"','printf("Hello");','System.out.println("Hello")'], ans:2 },
+  { id:47, section:'programming', diff:'easy', tag:'C', q:'What does #include <stdio.h> do in C?', opts:['Starts the program','Includes standard input/output library','Defines main function','Declares variables'], ans:1 },
+  { id:48, section:'programming', diff:'easy', tag:'C', q:'Which data type stores a single character in C?', opts:['int','float','char','string'], ans:2 },
+  { id:49, section:'programming', diff:'medium', tag:'C', q:'What is the output of: int x=5; printf("%d", x++);?', opts:['6','5','Error','0'], ans:1 },
+  { id:50, section:'programming', diff:'medium', tag:'C', q:'Which loop is guaranteed to execute at least once?', opts:['for','while','do-while','None'], ans:2 },
+  { id:51, section:'programming', diff:'hard', tag:'C', q:'What is a pointer in C?', opts:['A variable that stores data','A variable that stores the address of another variable','A function','A data type'], ans:1 },
+  { id:52, section:'programming', diff:'easy', tag:'Python', q:'Which keyword is used to define a function in Python?', opts:['function','def','fun','void'], ans:1 },
+  { id:53, section:'programming', diff:'easy', tag:'Python', q:'What is the output of: print(2**3) in Python?', opts:['6','8','5','Error'], ans:1 },
+  { id:54, section:'programming', diff:'easy', tag:'Python', q:'Which of the following is a Python list?', opts:['(1,2,3)','{1,2,3}','[1,2,3]','<1,2,3>'], ans:2 },
+  { id:55, section:'programming', diff:'medium', tag:'Python', q:'What does len("Hello") return in Python?', opts:['4','5','6','Error'], ans:1 },
+  { id:56, section:'programming', diff:'medium', tag:'Python', q:'Which Python data type is immutable?', opts:['List','Dictionary','Tuple','Set'], ans:2 },
+  { id:57, section:'programming', diff:'hard', tag:'Python', q:'What is a lambda function in Python?', opts:['A recursive function','A class method','An anonymous single-expression function','A built-in function'], ans:2 },
+  { id:58, section:'programming', diff:'easy', tag:'Java', q:'Which keyword is used to create a class in Java?', opts:['define','class','struct','object'], ans:1 },
+  { id:59, section:'programming', diff:'easy', tag:'Java', q:'What is the entry point of a Java program?', opts:['start()','run()','main()','init()'], ans:2 },
+  { id:60, section:'programming', diff:'medium', tag:'Java', q:'Which concept allows a class to inherit from another in Java?', opts:['Polymorphism','Abstraction','Inheritance','Encapsulation'], ans:2 },
+  { id:61, section:'programming', diff:'medium', tag:'Java', q:'What does JVM stand for?', opts:['Java Virtual Machine','Java Variable Method','Java Version Manager','Java Verified Module'], ans:0 },
+  { id:62, section:'programming', diff:'hard', tag:'Java', q:'Which Java keyword prevents a method from being overridden?', opts:['static','private','final','abstract'], ans:2 },
+  { id:63, section:'programming', diff:'medium', tag:'General', q:'What is an algorithm?', opts:['A programming language','Step-by-step instructions to solve a problem','A type of loop','A hardware component'], ans:1 },
+  { id:64, section:'programming', diff:'easy', tag:'General', q:'What does IDE stand for?', opts:['Integrated Development Environment','Internal Debug Engine','Interface Design Editor','Internet Data Exchange'], ans:0 },
+  { id:65, section:'programming', diff:'medium', tag:'General', q:'What is the difference between compiled and interpreted languages?', opts:['No difference','Compiled translates all at once; interpreted line by line','Interpreted is faster','Compiled uses less memory'], ans:1 },
+  { id:66, section:'programming', diff:'hard', tag:'General', q:'What is the time complexity of Binary Search?', opts:['O(n)','O(n²)','O(log n)','O(1)'], ans:2 },
+  { id:67, section:'programming', diff:'medium', tag:'General', q:'What is a stack data structure?', opts:['First In First Out','Last In First Out','Random access structure','Linked list'], ans:1 },
+  { id:68, section:'programming', diff:'medium', tag:'General', q:'What does OOP stand for?', opts:['Object Oriented Programming','Open Operational Process','Original Object Programming','Outlined Order Protocol'], ans:0 },
+  { id:69, section:'programming', diff:'hard', tag:'Python', q:'What is the output of: print(type([]))?', opts:["<class 'list'>",'[]','list','None'], ans:0 },
+  { id:70, section:'programming', diff:'hard', tag:'General', q:'Which sorting algorithm has the best average case complexity?', opts:['Bubble Sort','Selection Sort','Quick Sort','Insertion Sort'], ans:2 },
+  // NEW EASY PROGRAMMING
+  { id:117, section:'programming', diff:'easy', tag:'General', q:'What does "bug" mean in programming?', opts:['A hardware failure','An error or flaw in a program','A type of loop','A keyboard shortcut'], ans:1 },
+  { id:118, section:'programming', diff:'easy', tag:'Python', q:'Which symbol is used for single-line comments in Python?', opts:['//','/* */','#','--'], ans:2 },
+  { id:119, section:'programming', diff:'easy', tag:'C', q:'Which of the following is the correct extension for a C program file?', opts:['.c','.cpp','.java','.py'], ans:0 },
+  { id:120, section:'programming', diff:'easy', tag:'General', q:'What is the output of 10 % 3?', opts:['3','1','0','2'], ans:1 },
+
+  // ─── NETWORKING & CYBERSECURITY ───
+  { id:71, section:'networking', diff:'easy', tag:'Networking', q:'What does LAN stand for?', opts:['Large Area Network','Local Area Network','Long Access Network','Linked Area Node'], ans:1 },
+  { id:72, section:'networking', diff:'easy', tag:'Networking', q:'What does WAN stand for?', opts:['Wide Area Network','Wireless Access Node','Web Area Network','Wide Access Node'], ans:0 },
+  { id:73, section:'networking', diff:'easy', tag:'Networking', q:'Which device connects multiple computers in a network?', opts:['Monitor','Printer','Router','Scanner'], ans:2 },
+  { id:74, section:'networking', diff:'medium', tag:'Networking', q:'What is an IP address?', opts:['A website name','A unique numerical label for a device on a network','A type of cable','A network password'], ans:1 },
+  { id:75, section:'networking', diff:'medium', tag:'Networking', q:'How many bits are in an IPv4 address?', opts:['16','32','64','128'], ans:1 },
+  { id:76, section:'networking', diff:'hard', tag:'Networking', q:'Which protocol is used to send emails?', opts:['FTP','SMTP','HTTP','SSH'], ans:1 },
+  { id:77, section:'networking', diff:'medium', tag:'Networking', q:'What does MAC address stand for?', opts:['Media Access Control','Machine Access Code','Memory Address Controller','Main Access Connection'], ans:0 },
+  { id:78, section:'networking', diff:'easy', tag:'Networking', q:'Wi-Fi is a type of ______ network.', opts:['Wired','Wireless','Satellite','Cellular'], ans:1 },
+  { id:79, section:'networking', diff:'hard', tag:'Networking', q:'Which layer of the OSI model handles IP addressing?', opts:['Transport Layer','Physical Layer','Network Layer','Data Link Layer'], ans:2 },
+  { id:80, section:'networking', diff:'medium', tag:'Networking', q:'What is the purpose of a firewall?', opts:['Speed up internet','Store data','Block unauthorized network access','Boost Wi-Fi signal'], ans:2 },
+  { id:81, section:'networking', diff:'hard', tag:'Networking', q:'What is the OSI model?', opts:['A physical network device','A 7-layer framework for network communication','A type of cable','A software protocol'], ans:1 },
+  { id:82, section:'networking', diff:'medium', tag:'Networking', q:'FTP stands for:', opts:['File Transfer Protocol','Fast Transfer Program','File Type Protocol','Frequent Transfer Procedure'], ans:0 },
+  { id:83, section:'networking', diff:'easy', tag:'Cybersecurity', q:'What is malware?', opts:['Good software','Malicious software designed to harm systems','A network cable','A browser type'], ans:1 },
+  { id:84, section:'networking', diff:'easy', tag:'Cybersecurity', q:'What is phishing?', opts:['A type of virus','A trick to steal personal info via fake emails/sites','Network hacking','Password encryption'], ans:1 },
+  { id:85, section:'networking', diff:'medium', tag:'Cybersecurity', q:'What does VPN stand for?', opts:['Virtual Private Network','Virtual Public Node','Verified Protocol Network','Variable Private Network'], ans:0 },
+  { id:86, section:'networking', diff:'medium', tag:'Cybersecurity', q:'What is the purpose of a VPN?', opts:['Speeds up internet','Encrypts internet connection for privacy','Creates a website','Manages email'], ans:1 },
+  { id:87, section:'networking', diff:'hard', tag:'Cybersecurity', q:'What type of attack overwhelms a server with traffic?', opts:['Phishing','SQL Injection','DDoS Attack','Man-in-the-Middle'], ans:2 },
+  { id:88, section:'networking', diff:'hard', tag:'Cybersecurity', q:'What is SQL Injection?', opts:['A database backup method','Inserting malicious SQL code to manipulate a database','A type of encryption','A network protocol'], ans:1 },
+  { id:89, section:'networking', diff:'medium', tag:'Cybersecurity', q:'What is two-factor authentication (2FA)?', opts:['Two passwords','A second verification step beyond password','Double encryption','Biometric login only'], ans:1 },
+  { id:90, section:'networking', diff:'easy', tag:'Cybersecurity', q:'Which of the following is the strongest password?', opts:['password123','MyName1990','@Tr!9#Lz2$','qwerty'], ans:2 },
+  { id:91, section:'networking', diff:'hard', tag:'Networking', q:'What is the default port for HTTPS?', opts:['80','21','443','22'], ans:2 },
+  { id:92, section:'networking', diff:'hard', tag:'Networking', q:'What is the default port for HTTP?', opts:['443','80','25','110'], ans:1 },
+  { id:93, section:'networking', diff:'medium', tag:'Networking', q:'Which topology connects all devices to a central hub?', opts:['Ring','Bus','Star','Mesh'], ans:2 },
+  { id:94, section:'networking', diff:'hard', tag:'Cybersecurity', q:'What is encryption?', opts:['Deleting data','Converting data to unreadable format to protect it','Compressing files','Backing up data'], ans:1 },
+  { id:95, section:'networking', diff:'medium', tag:'Networking', q:'What does DHCP do in a network?', opts:['Provides internet connection','Automatically assigns IP addresses to devices','Filters web content','Manages email servers'], ans:1 },
+  { id:96, section:'networking', diff:'hard', tag:'Cybersecurity', q:'What is a zero-day vulnerability?', opts:['A bug fixed on day zero','An unknown flaw exploited before developers can fix it','A virus that activates after midnight','A patch update'], ans:1 },
+  { id:97, section:'networking', diff:'medium', tag:'Networking', q:'What is the function of a router?', opts:['Connect devices in a LAN only','Route data packets between networks','Store internet data','Provide wireless signals only'], ans:1 },
+  { id:98, section:'networking', diff:'easy', tag:'Cybersecurity', q:'What should you do to protect your computer from viruses?', opts:['Avoid using internet','Install antivirus & keep it updated','Use only USB drives','Disconnect from power'], ans:1 },
+  { id:99, section:'networking', diff:'hard', tag:'Networking', q:'IPv6 uses how many bits for an address?', opts:['32','64','128','256'], ans:2 },
+  { id:100, section:'networking', diff:'hard', tag:'Cybersecurity', q:'What is a Man-in-the-Middle (MITM) attack?', opts:['Hacking a server directly','Intercepting communication between two parties','Sending spam emails','Creating fake websites'], ans:1 },
+  // NEW EASY NETWORKING
+  { id:121, section:'networking', diff:'easy', tag:'Networking', q:'What does MAN stand for in networking?', opts:['Multiple Area Network','Metropolitan Area Network','Main Access Node','Managed Access Network'], ans:1 },
+  { id:122, section:'networking', diff:'easy', tag:'Networking', q:'Which cable is commonly used for internet connections?', opts:['Power cable','Ethernet cable','Audio cable','HDMI cable'], ans:1 },
+  { id:123, section:'networking', diff:'easy', tag:'Cybersecurity', q:'What is a computer virus?', opts:['A hardware failure','A program that replicates and damages other programs','A type of RAM','An input device'], ans:1 },
+  { id:124, section:'networking', diff:'easy', tag:'Networking', q:'What device assigns IP addresses automatically in a home network?', opts:['Switch','Hub','Router','Modem'], ans:2 },
+];
+
+const sectionTitles = {
+  'ms-office': '📄 MS Office (Word, Excel, PowerPoint)',
+  'basic-computer': '💻 Basic Computer & Internet',
+  'programming': '👨‍💻 Programming Basics (C, Python, Java)',
+  'networking': '🌐 Networking & Cybersecurity'
+};
+
+let quizMode = false;
+let instantMode = false;
+let userAnswers = {};
+let currentFilter = 'all';
+
+function toggleInstant() {
+  instantMode = !instantMode;
+  const btn = document.getElementById('instantBtn');
+  const notice = document.getElementById('instantNotice');
+  if (instantMode) {
+    btn.textContent = '⚡ Instant Answer: ON';
+    btn.classList.add('on');
+    notice.classList.add('show');
+  } else {
+    btn.textContent = '⚡ Instant Answer: OFF';
+    btn.classList.remove('on');
+    notice.classList.remove('show');
+  }
+  // Re-render so click handlers reflect the mode
+  renderQuestions(currentFilter);
+}
+
+function renderQuestions(filter) {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  const sections = ['ms-office','basic-computer','programming','networking'];
+  const sectionOrder = {
+    'ms-office': [1,101,102,103,104,105,106,107,108,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+    'basic-computer': [21,22,23,24,109,110,111,112,113,114,115,116,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45],
+    'programming': [46,47,48,117,118,119,120,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],
+    'networking': [71,72,73,78,83,84,90,98,121,122,123,124,74,75,76,77,79,80,81,82,85,86,87,88,89,91,92,93,94,95,96,97,99,100]
+  };
+
+  sections.forEach(sec => {
+    if (filter !== 'all' && filter !== sec) return;
+    const orderedIds = sectionOrder[sec];
+    const qs = orderedIds.map(id => questions.find(q => q.id === id)).filter(Boolean);
+    if (!qs.length) return;
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    title.textContent = sectionTitles[sec];
+    container.appendChild(title);
+    qs.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.id = 'card-' + q.id;
+      const savedAns = userAnswers[q.id];
+      card.innerHTML = `
+        <div class="question">
+          <span class="q-num">Q${q.id}.</span> ${q.q}
+          <span class="difficulty ${q.diff}">${q.diff.charAt(0).toUpperCase()+q.diff.slice(1)}</span>
+          <span class="tag">${q.tag}</span>
+        </div>
+        <div class="options" id="opts-${q.id}">
+          ${q.opts.map((opt,i) => `
+            <label id="lbl-${q.id}-${i}" onclick="handleOptionClick(${q.id},${i},${q.ans}, this)">
+              <input type="radio" name="q${q.id}" value="${i}" ${savedAns==i?'checked':''}>
+              <span>${String.fromCharCode(65+i)}. ${opt}</span>
+            </label>`).join('')}
+        </div>
+        <div class="answer-box answer-reveal" id="ans-${q.id}">
+          ✅ Correct Answer: <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>
+        </div>`;
+      container.appendChild(card);
+
+      // Restore state if already answered
+      if (savedAns !== undefined) {
+        restoreAnswerState(q, savedAns);
+      }
+    });
+  });
+  if (quizMode) {
+    const btn = document.createElement('button');
+    btn.className = 'submit-btn';
+    btn.textContent = '📊 Submit & Check Score';
+    btn.onclick = submitQuiz;
+    container.appendChild(btn);
+  }
+}
+
+function handleOptionClick(qid, selected, correct, labelEl) {
+  // Always record the answer
+  const q = questions.find(x => x.id === qid);
+  userAnswers[qid] = selected;
+  // Mark the radio
+  const radio = labelEl.querySelector('input[type=radio]');
+  if (radio) radio.checked = true;
+
+  if (instantMode) {
+    revealInstant(q, selected);
+  }
+}
+
+function revealInstant(q, selected) {
+  const ansBox = document.getElementById('ans-' + q.id);
+  const card = document.getElementById('card-' + q.id);
+  const allLabels = document.querySelectorAll(`#opts-${q.id} label`);
+
+  // Disable all options
+  allLabels.forEach(lbl => lbl.classList.add('opt-disabled'));
+
+  // Highlight correct and wrong
+  allLabels.forEach((lbl, i) => {
+    if (i === q.ans) {
+      lbl.classList.add('opt-correct');
+    } else if (i === selected && selected !== q.ans) {
+      lbl.classList.add('opt-wrong');
+    }
+  });
+
+  // Show answer box
+  if (selected === q.ans) {
+    card.classList.add('correct');
+    ansBox.className = 'answer-box answer-correct show pop';
+    ansBox.innerHTML = `✅ Correct! <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>`;
+  } else {
+    card.classList.add('wrong');
+    ansBox.className = 'answer-box answer-wrong show pop';
+    ansBox.innerHTML = `❌ Wrong! Correct Answer: <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>`;
+  }
+}
+
+function restoreAnswerState(q, savedAns) {
+  if (instantMode) {
+    revealInstant(q, savedAns);
+  }
+}
+
+function recordAnswer(qid, selected, correct) {
+  userAnswers[qid] = selected;
+}
+
+function toggleQuizMode() {
+  quizMode = !quizMode;
+  document.querySelector('.btn-quiz').textContent = quizMode ? '📖 Study Mode' : '🎯 Quiz Mode';
+  hideAllAnswers();
+  renderQuestions(currentFilter);
+  if (!quizMode) document.getElementById('scoreBar').style.display = 'none';
+}
+
+function showAllAnswers() {
+  quizMode = false;
+  document.querySelector('.btn-quiz').textContent = '🎯 Quiz Mode';
+  document.querySelectorAll('.answer-box').forEach(el => el.classList.add('show'));
+}
+
+function hideAllAnswers() {
+  document.querySelectorAll('.answer-box').forEach(el => el.classList.remove('show'));
+}
+
+function resetQuiz() {
+  userAnswers = {};
+  quizMode = false;
+  document.querySelector('.btn-quiz').textContent = '🎯 Quiz Mode';
+  document.getElementById('scoreBar').style.display = 'none';
+  renderQuestions(currentFilter);
+}
+
+function submitQuiz() {
+  let score = 0, attempted = 0;
+  const filtered = questions.filter(q => currentFilter === 'all' || q.section === currentFilter);
+  filtered.forEach(q => {
+    const card = document.getElementById('card-' + q.id);
+    const ansBox = document.getElementById('ans-' + q.id);
+    if (userAnswers[q.id] !== undefined) {
+      attempted++;
+      if (userAnswers[q.id] === q.ans) {
+        score++;
+        card.className = 'card correct';
+        ansBox.className = 'answer-box answer-correct show';
+        ansBox.innerHTML = `✅ Correct! <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>`;
+      } else {
+        card.className = 'card wrong';
+        ansBox.className = 'answer-box answer-wrong show';
+        ansBox.innerHTML = `❌ Wrong! Correct: <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>`;
+      }
+    } else {
+      ansBox.className = 'answer-box answer-reveal show';
+      ansBox.innerHTML = `⚠️ Skipped — Correct: <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>`;
+    }
+  });
+  const bar = document.getElementById('scoreBar');
+  const pct = attempted ? Math.round(score/attempted*100) : 0;
+  bar.textContent = `📊 Score: ${score} / ${attempted} answered (${pct}%) out of ${filtered.length} total questions`;
+  bar.style.display = 'block';
+  bar.style.background = pct >= 75 ? '#d1fae5' : pct >= 50 ? '#fef3c7' : '#fee2e2';
+  bar.style.color = pct >= 75 ? '#065f46' : pct >= 50 ? '#92400e' : '#991b1b';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterSection(sec, btn) {
+  currentFilter = sec;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('scoreBar').style.display = 'none';
+  renderQuestions(sec);
+}
+
+renderQuestions('all');
+</script>
+</body>
+</html>
